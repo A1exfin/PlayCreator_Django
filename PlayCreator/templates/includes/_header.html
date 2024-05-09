@@ -1,0 +1,32 @@
+{% load static %}
+
+<div class="py-2 bg-light border-bottom">
+    <header class="d-flex justify-content-center py-3">
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a href="{% url 'home' %}" class="nav-link {% if request.path == '/' %}active{% endif %}" aria-current="page">Главная страница</a>
+            </li>
+            {% if request.user.is_authenticated %}
+                <li class="nav-item">
+                    <a href="{% url 'home' %}" class="nav-link active">Добавить новость</a>
+                </li>
+            {% endif %}
+        </ul>
+        <ul class="nav nav-pills right-margin">
+            {% if request.user.is_authenticated %}
+                <li class="nav-item welcome-user">Добро пожаловать, {{ user.username }}!</li>
+                    <form style="nav-item" method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Выйти</button>
+                    </form>
+            {% else %}
+                <li class="nav-item">
+                    <a href="{% url 'users:registration' %}" class="nav-link {% if request.path == '/registration/' %}active{% endif %}">Регистрация</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'users:login' %}" class="nav-link {% if request.path == '/login/' %}active{% endif %}">Авторизация</a>
+                </li>
+            {% endif %}
+        </ul>
+    </header>
+</div>

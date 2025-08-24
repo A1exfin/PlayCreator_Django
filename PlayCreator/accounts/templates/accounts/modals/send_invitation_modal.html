@@ -1,0 +1,47 @@
+{% load i18n %}
+
+<div class="modal fade" id="inviteModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="inviteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="inviteModalLabel">{% trans "Выберите команду для приглашения" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="inviteModalErrors"></div>
+        <table class="table table-hover table-borderless align-middle m-0">
+          <thead>
+            <tr>
+              <th class="p-0"></th>
+              <th class="p-0"></th>
+              <th class="p-0"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for team in current_user_teams %}
+            <tr class="{% if not forloop.last %}border-bottom{% endif %}">
+              <td>{{ team.name }}</td>
+              <td class="text-center">----</td>
+              {% if team not in teams_with_player_info %}
+                {% if team.sent_invitation %}
+                  <td class="text-center"><p class="text-primary-emphasis m-0">{% trans "Приглашение отправлено." %}</p></td>
+                {% elif team.sent_request %}
+                  <td class="text-center"><p class="text-primary-emphasis m-0">{% trans "Игрок отправил заявку на вступление. Проверьте уведомления." %}</p></td>
+                {% else %}
+                  <td class="text-center">
+                    <button class="btn btn-primary btn-sm invite-btn" data-url="{% url 'invite_user' team_slug=team.slug profile_slug=profile.slug %}">{% trans "Пригласить" %}</button>
+                  </td>
+                {% endif %}
+              {% else %}
+                <td class="text-center"><p class="text-success m-0">{% trans "Игрок уже состоит в команде." %}</p></td>
+              {% endif %}
+            </tr>
+            {% if not forloop.last and not forloop.first %}<br>{% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer"></div>
+    </div>
+  </div>
+</div>

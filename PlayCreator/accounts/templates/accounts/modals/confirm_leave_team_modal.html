@@ -1,0 +1,19 @@
+{% load i18n %}
+
+<div class="modal fade" id="confirmLeaveTeamModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="confirmLeaveTeamModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmLeaveTeamModalLabel">{% trans "Подтверждение выхода из команды" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmLeaveTeamModalMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Нет" %}</button>
+        <button type="button" class="btn btn-danger" id="confirmLeaveTeamBtn">{% trans "Да" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

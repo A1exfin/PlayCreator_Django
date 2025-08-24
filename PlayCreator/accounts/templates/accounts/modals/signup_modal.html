@@ -1,0 +1,89 @@
+{% load i18n %}
+<div class="modal fade p-4 py-md-5" id="modalSignUp" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="modalSignUpLabel" aria-hidden="true" >
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 shadow">
+            <div class="modal-header p-5 pb-4 border-bottom-0">
+            <h1 class="fw-bold mb-0 fs-2">{% trans "Signup" %}</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+    
+            <div class="modal-body p-5 pt-0">
+                <div id="signUpForm-FormErrors"></div>
+                {% with link='<button class="btn btn-link align-baseline p-0" data-bs-toggle="modal" data-bs-target="#modalSignIn">' end_link='</button>' %}
+                <p>{% blocktranslate %}Already have an account? Then please {{ link }}sign in{{ end_link }}.{% endblocktranslate %}
+                {% endwith %}
+                <form id="signUpForm" method="POST" action="{% url 'account_signup' %}">
+                    {% csrf_token %}
+                    <div class="form-floating mt-3">
+                        {{ form.username }}
+                        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    </div>
+                    <div id="signUpForm-{{ form.username.name }}Errors"></div>
+                    <div class="form-floating mt-3">
+                        {{ form.email }}
+                        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    </div>
+                    <div id="signUpForm-{{ form.email.name }}Errors"></div>
+                    <div class="form-floating mt-3">
+                        {{ form.password1 }}
+                        <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+                    </div>
+                    <div id="signUpForm-{{ form.password1.name }}Errors"></div>
+                    <div class="form-floating mt-3">
+                        {{ form.password2 }}
+                        <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+                    </div>
+                    <div id="signUpForm-{{ form.password2.name }}Errors"></div>
+                    {% comment %}
+                    <div class="form-floating mt-3">
+                        {{ form.captcha }}
+                        <label for="{{ form.captcha.id_for_label }}">Текст с картинки</label>
+                    </div>
+                    {% endcomment %}
+                    <button class="btn btn-primary rounded-3 w-100 mt-3" type="submit">{% trans "Signup" %}</button>
+
+                    {% comment %}
+                    <div>
+                        <img src="{{ form.captcha.image }}" alt="captcha" class="captcha"/>
+                    </div>
+                    <div>
+                        {{ form.captcha.field.text }}
+                    </div>
+                    {% endcomment %}
+
+                    {% comment %}
+                    <hr class="my-4">
+                    <h2 class="fs-5 fw-bold mb-3">{% trans "You can sign in to your account using any of the following third-party accounts:" %}</h2>
+                    <button type="button" class="btn btn-outline-secondary rounded-3 w-100 py-2 mb-2" onclick="loginViaProvider(this)">
+                        <svg width="25" height="25">
+                            <use xlink:href="#vk-logo"></use>
+                        </svg>
+                        {% with provider="VK" %}
+                        {% blocktrans with provider=provider %}Sign In Via {{ provider }}{% endblocktrans %}
+                        {% endwith %}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary rounded-3 w-100 py-2 mb-2" onclick="loginViaProvider(this)">
+                        <svg class="icon icon-google" width="25" height="25">
+                            <use xlink:href="#google-logo"></use>
+                        </svg>
+                        {% with provider="Google" %}
+                        {% blocktrans with provider=provider %}Sign In Via {{ provider }}{% endblocktrans %}
+                        {% endwith %}
+                    </button>
+                    {% endcomment %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Обновление капчи с помощью AJAX -->
+<script>
+    $('.captcha').click(function(){
+        $.getJSON('/captcha/refresh/', function(result){
+            $('.captcha').attr('src', result['image_url']);
+            $('.id_captcha_0').val(result['key'])
+        });
+    });
+</script>

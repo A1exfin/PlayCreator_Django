@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}
+    {{ title }} {{ user.username }}
+{% endblock %}
+
+{% block extra_head %}
+    {{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+    <div class="bg-body-tertiary border rounded-3 forms">
+        <div class="bg-body-tertiary p-5 mt-3">
+            <div class="accordion" id="accordionProfileSettings">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsProfile" aria-expanded="true" aria-controls="collapsProfile">
+                            {% trans "Профиль" %}
+                        </button>
+                    </h2>
+                    <div id="collapsProfile" class="accordion-collapse collapse show" data-bs-parent="#accordionProfileSettings">
+                        <div class="accordion-body">
+                            <div id="profileForm-FormErrors"></div>
+                            <form id="profileForm" method="POST" action="{% url 'accounts:profile_edit' profile_slug=user.profile.slug %}" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                {% for field in form %}
+                                <p class="{% if forloop.first %}mb-0{% else %}mt-3 mb-0{% endif %}">
+                                    {% if field is form.avatar %}
+                                        {{ field.label }}: {% if not field.initial %}--------{% endif %}
+                                        {% if field.initial %}
+                                            <br>
+                                            <img src="{{ field.initial.url }}" alt=""  width="200" height="200">
+                                        {% endif %}
+                                        <br>
+                                        <label for="{{ field.id_for_label }}">{% if field.initial %}{% trans "Изменить аватар" %}:{% else %}{% trans "Добавить аватар" %}:{% endif %}</label>
+                                        <input type="{{ field.field.widget.input_type }}" class="{{ field.field.widget.attrs.class }}" id="{{ field.id_for_label }}" name="{{ field.name }}">
+                                        {% if field.initial %}
+                                            <input type="checkbox" name="avatar-clear" id="avatar-clear_id" class="form-check-input">
+                                            <label for="clear_id">{% trans "Удалить аватар" %}</label>
+                                        {% endif %}
+                                    {% else %}
+                                        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                                        {{ field }}
+                                    {% endif %}
+                                </p>
+                                <div id="profileForm-{{ field.name }}Errors"></div>
+                                {% endfor %}
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-primary btn-sm mt-3" name="profile">{% trans "Save" %}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>                  
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsEmail" aria-expanded="false" aria-controls="collapsEmail">
+                            {% trans "Управление адресами электронной почты" %}
+                        </button>
+                    </h2>
+                    <div id="collapsEmail" class="accordion-collapse collapse" data-bs-parent="#accordionProfileSettings">
+                        <div class="accordion-body">                          
+                            <div id="emailManagementForm-FormErrors"></div>
+                            {% if email_management_form.email.field.choices %}
+                                <form id="emailManagementForm" method="POST" action="{% url 'account_email' %}">
+                                    <div id="emailsRadiosContainer">
+                                    {% csrf_token %}
+                                    {{ email_management_form.email.label }}:
+                                    {% for radio in email_management_form.email %}
+                                        <div class="hstack gap-3 my-3" id="radioContainer-{{ radio.id_for_label }}">
+                                            <div class="form-check">
+                                                <input id="{{ radio.id_for_label }}" class="{{ email_management_form.email.field.widget.attrs.class }}" type="{{ email_management_form.email.field.widget.input_type }}" name="{{ email_management_form.email.name }}" value="{{ radio.data.value }}" required {% if radio.data.value == email_management_form.email.value %}checked{% endif %}>
+                                                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.data.value }}</label>
+                                            </div>
+                                            <div class="{% if radio.data.value in email_management_form.email.field.widget.attrs.verified_emails %}text-success{% else %}text-danger{% endif %}">
+                                                {% if radio.data.value in email_management_form.email.field.widget.attrs.verified_emails %}
+                                                    {% translate "Verified" %}
+                                                {% else %}
+                                                    {% translate "Unverified" %}
+                                                {% endif %}
+                                            </div>
+                                            {% if radio.data.value == email_management_form.email.field.widget.attrs.primary_email %}
+                                                <div class="text-primary" id="primaryEmailBudge">
+                                                    {% translate "Primary" %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                    </div>
+                                    <div class="hstack gap-2 my-2">
+                                        <button type="submit" class="btn btn-primary btn-sm" name="action_primary">{% trans 'Make Primary' %}</button>
+                                        <button type="submit" class="btn btn-primary btn-sm" name="action_send">{% trans 'Re-send Verification' %}</button>
+                                        <button type="submit" class="btn btn-primary btn-sm" name="action_remove">{% trans 'Remove' %}</button>
+                                    </div>
+                                </form>
+                            {% else %}
+                                {% include "account/snippets/warn_no_email.html" %}
+                            {% endif %}
+                            {% if can_add_email %}
+                                <div class="mt-4" id="addEmailForm-FormErrors"></div>
+                                <form id="addEmailForm" method="POST" action="{% url 'account_email' %}">
+                                    {% csrf_token %}
+                                    <label for="{{ add_email_form.email.id_for_label }}">{% trans "Add Email Address" %}:</label>
+                                    <input type="email" name="email" class="form-control" id="{{ add_email_form.email.id_for_label }}"
+                                         maxlength="{{ add_email_form.email.field.widget.attrs.maxlength }}"
+                                         required="{{  add_email_form.email.field.widget.is_required}}">
+                                    <div id="addEmailForm-{{ add_email_form.email.name }}Errors"></div>
+                                    <button type="submit" class="btn btn-primary btn-sm mt-3" name="action_add">{% trans "Add Email" %}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>                  
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsPassword" aria-expanded="false" aria-controls="collapsPassword">
+                            {% trans "Изменение пароля" %}
+                        </button>
+                    </h2>
+                    <div id="collapsPassword" class="accordion-collapse collapse" data-bs-parent="#accordionProfileSettings">
+                        <div class="accordion-body">
+                            <div id="changePasswordForm-FormErrors"></div>
+                            <form id="changePasswordForm" method="POST" action="{% url 'account_change_password' %}">
+                                {% csrf_token %}
+                                {% for field in change_password_form %}
+                                    <p class="{% if forloop.first %}mb-0{% else %}mt-3 mb-0{% endif %}">
+                                        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                                        {{ field }}
+                                    </p>
+                                    <div id="changePasswordForm-{{ field.name }}Errors"></div>
+                                {% endfor %}
+                                <div class="text-end">
+                                <button type="submit" class="btn btn-primary btn-sm mt-3" name="new_password">{% trans "Save" %}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>                  
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsPrivacySettings" aria-expanded="false" aria-controls="collapsPrivacySettings">
+                            {% trans "Настройки приватности" %}
+                        </button>
+                    </h2>
+                    <div id="collapsPrivacySettings" class="accordion-collapse collapse" data-bs-parent="#accordionProfileSettings">
+                        <div class="accordion-body">
+                            <div id="privacySettingsForm-FormErrors"></div>
+                            <form id="privacySettingsForm" method="POST" action="{% url 'accounts:privacy_settings_edit' profile_slug=user.profile.slug %}">
+                                {% csrf_token %}
+                                {% for field in privacy_settings_form %}
+                                    <p class="{% if forloop.first %}mb-0{% else %}mt-3 mb-0{% endif %}">
+                                        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                                        {{ field }}
+                                    </p>
+                                <div id="privacySettingsForm-{{ field.name }}Errors"></div>
+                                {% endfor %}
+                                <div class="text-end">
+                                <button type="submit" class="btn btn-primary btn-sm mt-3" name="privacy_settings">{% trans "Save" %}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>                  
+                </div>
+                {% comment%}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsSocialAccounts" aria-expanded="false" aria-controls="collapsSocialAccounts">
+                            {% trans "Привязанные аккаунты" %}
+                        </button>
+                    </h2>
+                    <div id="collapsSocialAccounts" class="accordion-collapse collapse" data-bs-parent="#accordionProfileSettings">
+                        <div class="accordion-body">
+                            <div id="socialAccountsForm-FormErrors"></div>
+                            <form id="socialAccountsForm" method="POST" action="{% url 'accounts:privacy_settings_edit' profile_slug=user.profile.slug %}">
+
+                                <div class="text-end">
+                                <button type="submit" class="btn btn-primary btn-sm mt-3" name="privacy_settings">{% trans "Save" %}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>                  
+                </div>
+                {% endcomment%}
+
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ form.media.js }}
+    <script src="{% static 'accounts/js/edit_profile_script.js' %}"></script>
+    <script src="{% static 'accounts/js/edit_emails_script.js' %}"></script>
+    <script src="{% static 'accounts/js/edit_password_script.js' %}"></script>
+    <script src="{% static 'accounts/js/edit_privacy_settings_script.js' %}"></script>
+{% endblock %}

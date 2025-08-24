@@ -1,0 +1,301 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-01-14 08:08+0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: .\custom_auth\forms.py:15 .\custom_auth\forms.py:49
+msgid "Username"
+msgstr "Псевдоним"
+
+#: .\custom_auth\forms.py:20
+msgid "Email"
+msgstr ""
+
+#: .\custom_auth\forms.py:25
+msgid "Username or E-mail"
+msgstr ""
+
+#: .\custom_auth\forms.py:27
+msgid "Username or email"
+msgstr ""
+
+#: .\custom_auth\forms.py:30 .\custom_auth\forms.py:32
+#: .\custom_auth\forms.py:57
+msgid "Password"
+msgstr "Пароль"
+
+#: .\custom_auth\forms.py:34
+msgid "Forgot your password?"
+msgstr ""
+
+#: .\custom_auth\forms.py:53 .\custom_auth\forms.py:71
+msgid "Email address"
+msgstr ""
+
+#: .\custom_auth\forms.py:61
+msgid "Password (again)"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\password_reset_modal.html:6
+msgid "Password Reset"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\password_reset_modal.html:11
+#: .\custom_auth\templates\custom_auth\modals\signin_modal.html:13
+#, python-format
+msgid ""
+"If you have not created an account yet, then please %(link)ssign "
+"up%(end_link)s first."
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\password_reset_modal.html:14
+#: .\custom_auth\templates\custom_auth\modals\signup_modal.html:13
+#, python-format
+msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\password_reset_modal.html:17
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\password_reset_modal.html:25
+msgid "Reset My Password"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\password_reset_modal.html:26
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\signin_modal.html:6
+msgid "Login"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\signin_modal.html:33
+msgid "Sign In"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\signin_modal.html:40
+#: .\custom_auth\templates\custom_auth\modals\signup_modal.html:56
+msgid ""
+"You can sign in to your account using any of the following third-party "
+"accounts:"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\signin_modal.html:46
+#: .\custom_auth\templates\custom_auth\modals\signin_modal.html:54
+#: .\custom_auth\templates\custom_auth\modals\signup_modal.html:62
+#: .\custom_auth\templates\custom_auth\modals\signup_modal.html:70
+#, python-format
+msgid "Sign In Via %(provider)s"
+msgstr ""
+
+#: .\custom_auth\templates\custom_auth\modals\signup_modal.html:6
+#: .\custom_auth\templates\custom_auth\modals\signup_modal.html:41
+msgid "Signup"
+msgstr ""
+
+#: .\custom_auth\views.py:46
+msgid ""
+"We have sent you an email. If you have not received it please check your "
+"spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr ""
+
+#: .\teams\templates\teams\team_profile.html:57
+msgid "Team type"
+msgstr ""
+
+#: .\users\forms.py:23
+msgid "Current Password"
+msgstr ""
+
+#: .\users\forms.py:27
+msgid "New Password"
+msgstr ""
+
+#: .\users\forms.py:31
+msgid "New Password (again)"
+msgstr ""
+
+#: .\users\forms.py:36
+msgid "Псевдоним"
+msgstr ""
+
+#: .\users\forms.py:37
+msgid "Имя"
+msgstr ""
+
+#: .\users\forms.py:38
+msgid "Фамилия"
+msgstr ""
+
+#: .\users\forms.py:41 .\users\models.py:28
+msgid "Страна"
+msgstr ""
+
+#: .\users\forms.py:51 .\users\models.py:29
+msgid "Город"
+msgstr ""
+
+#: .\users\models.py:19
+msgid "Женский"
+msgstr ""
+
+#: .\users\models.py:20
+msgid "Мужской"
+msgstr ""
+
+#: .\users\models.py:21
+msgid "Боевой вертолёт апачи"
+msgstr ""
+
+#: .\users\models.py:23
+msgid "Пользователь"
+msgstr ""
+
+#: .\users\models.py:24
+msgid "Пол"
+msgstr ""
+
+#: .\users\models.py:25
+msgid "Аватар"
+msgstr ""
+
+#: .\users\models.py:26
+msgid "Номер телефона"
+msgstr ""
+
+#: .\users\models.py:27
+msgid "Дата рождения"
+msgstr ""
+
+#: .\users\models.py:31
+msgid "Удалён?"
+msgstr ""
+
+#: .\users\models.py:54
+msgid "Профиль пользователя"
+msgstr ""
+
+#: .\users\models.py:55
+msgid "Профили пользователей"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:19
+msgid "Профиль"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:28
+#: .\users\templates\users\user_profile_edit.html:47
+msgid "Сохранить"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:38
+msgid "Изменить пароль"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:57
+msgid "Email Addresses"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:63
+msgid "The following email addresses are associated with your account:"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:77
+msgid "Verified"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:79
+msgid "Unverified"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:84
+msgid "Primary"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:91
+msgid "Make Primary"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:92
+msgid "Re-send Verification"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:93
+msgid "Remove"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:101
+msgid "Add Email Address"
+msgstr ""
+
+#: .\users\templates\users\user_profile_edit.html:111
+msgid "Add Email"
+msgstr ""
+
+#~ msgid "First name"
+#~ msgstr "Имя"
+
+#~ msgid "Last name"
+#~ msgstr "Фамилия"
+
+#~ msgid "Country"
+#~ msgstr "Страна"
+
+#~ msgid "City"
+#~ msgstr "Город"
+
+#~ msgid "Female"
+#~ msgstr "Женский"
+
+#~ msgid "Male"
+#~ msgstr "Мужской"
+
+#~ msgid "Apache combat helicopter"
+#~ msgstr "Боевой вертолёт апачи"
+
+#~ msgid "Sex"
+#~ msgstr "Пол"
+
+#~ msgid "Avtar"
+#~ msgstr "Аватар"
+
+#~ msgid "Phone number"
+#~ msgstr "Номер телефона"
+
+#~ msgid "Birth date"
+#~ msgstr "Дата рождения"
+
+#~ msgid "Deleted?"
+#~ msgstr "Удалён?"
+
+#~ msgid "User profile"
+#~ msgstr "Профиль пользователя"
+
+#~ msgid "User profiles"
+#~ msgstr "Профили пользователей"
+
+#~ msgid "Profile"
+#~ msgstr "Профиль"
+
+#~ msgid "Save"
+#~ msgstr "Сохранить"

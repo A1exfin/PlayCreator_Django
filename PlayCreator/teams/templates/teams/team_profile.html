@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}
+    {{ title }} {{ team.name }}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row mb-3">
+    <div class="col-12 text-center">
+      <p class="h1 mb-0">{{ team.name }}</p>
+      {% if current_user_status == 'HEAD' %}
+      <a class="btn mb-1 edit-team-info" href="{% url 'team_edit' team.slug %}">
+        <svg class="text-info" width="25" height="25">
+          <use xlink:href="#edit"></use>
+        </svg></a>
+      <button class="btn btn-link mb-1 delete-team" data-bs-toggle="modal" data-bs-target="#confirmDeleteTeamModal" data-team-name = "{{ team.name }}" data-url="{% url 'team_delete' team_slug=team.slug %}">
+        <svg class="text-danger" width="25" height="25">
+          <use xlink:href="#delete"></use>
+        </svg>
+      </button>
+    {% endif %}
+    </div>
+  </div>
+
+  {% if team.logo %}
+    <div class="row my-3">
+      <div class="col-12 text-center">
+        <p><img src="{{ team.logo.url }}" alt="" width="200" height="200"></p>
+      </div>
+    </div>
+  {% endif %}
+  
+  
+  {% comment %}
+  <div class="row my-2">
+      <div class="col-12 text-center">
+        <p><a class="btn btn-primary btn-sm">{% trans "Плейбуки команды" %}</a></p>
+      </div>
+    </div>
+
+  {% endcomment %}
+
+  {% if user.is_authenticated and user not in users_in_team_with_info %}
+  <div class="row my-3">
+    <div class="col-12 text-center d-flex justify-content-center">
+      {% if user in requesters %}
+      <div class="alert alert-dark col-4 my-1 p-2">
+        <p class="m-0">{% trans "Ваша заявка на рассмотрении." %}</p>
+      </div>
+      {% elif user in invitees %}
+      <div class="alert alert-dark col-4 my-1 p-2">
+        <p class="m-0">{% trans "Вам уже отправлено приглашение в команду." %}</p>
+        <p class="m-0">{% trans "Проверьте уведомления." %}</p>
+      </div>
+      {% else %}
+        <button class="btn btn-primary btn-sm me-2" id="sendRequestBtn" data-url="{% url 'request_to_team' team_slug=team.slug profile_slug=user.profile.slug %}">{% trans "Отправить заявку для вступления в команду" %}</button>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% comment %}
+  <div class="row my-3">
+    <div class="col-12 text-center">
+      <p class="h5">{% trans "Тип команды: " %}{{ team.type_display }}</p>
+    </div>
+  </div>
+  {% endcomment %}
+
+  {% if team.country or team.city %}
+  <div class="row my-3">
+    <div class="col-12 text-center">
+      {% if team.country %}
+        <p class="h6">{% trans "Страна: " %}{{ team.country }}.</p>
+      {% endif %}
+      {% if team.city %}
+        <p class="h6">{% trans "Город: " %}{{ team.city }}.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if team.info %}
+  <div class="row my-3">
+    <div class="col-12 text-center">
+      <button class="btn btn-outline-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#teamInfo" aria-expanded="false" aria-controls="teamInfo">
+        {% trans "Информация о команде" %}
+      </button>
+      <div class="collapse mt-3" id="teamInfo">
+        <p class="h6">{{ team.info }}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if users_in_team_with_info %}
+  <div class="row my-2">
+    <div class="col-12">  
+      <p class="h2 text-center my-3">{% trans "Список игроков" %}</p>
+        <table class="table table-hover">
+          <thead>
+          <tr>
+            <th scope="col">{% trans "Профиль" %}</th>
+            <th scope="col">{% trans "Имя Фамилия" %}</th>
+            <th scope="col">{% trans "Статус" %}</th>
+            <th scope="col">{% trans "Игровой номер" %}</th>
+            <th scope="col">{% trans "Игровые позиции" %}</th>
+            {% if user in users_in_team_with_info %}
+              {% if current_user_status == 'HEAD' or current_user_status == 'COACH' %}
+                <th scope="col">{% trans "Редактировать/Выгнать(Выйти)" %}</th>
+              {% else %}
+                <th scope="col">{% trans "Выйти" %}</th>
+              {% endif %}
+            {% endif %}
+          </tr>
+          </thead>
+          <tbody>
+            {% for user_in_team in users_in_team_with_info %}
+              <tr id="player-row-{{ user_in_team.profile.slug }}">
+                <td><a href="{{ user_in_team.profile.get_absolute_url }}">{{ user_in_team.username }}</a></td>
+                <td>{{ user_in_team.first_name }} {{ user_in_team.last_name }}</td>
+                <td class="status">{{ user_in_team.status_display }}</td>
+                <td class="number">{% if user_in_team.number is not None %}{{ user_in_team.number }}{% else %} - {% endif %}</td>
+                <td class="positions">{% if user_in_team.positions is not None %}{{ user_in_team.positions }}{% else %} - {% endif %}</td>
+                  <td>
+                    {% if current_user_status == 'HEAD' %}
+                    <button class="btn btn-link mx-1 edit-player-info-button" data-bs-toggle="modal" data-bs-target="#editPlayerInfoModal" data-url="{% url 'edit_player_info' team_slug=team.slug profile_slug=user_in_team.profile.slug %}">
+                      <svg class="text-info" width="25" height="25" class="m-2">
+                        <use xlink:href="#edit-player-info"></use>
+                      </svg></button>
+                    {% elif current_user_status == 'COACH' %}
+                      {% if user_in_team.status_dev == 'HEAD' or user_in_team.status_dev == 'COACH' %}
+                      {% else %}
+                      <button class="btn btn-link mx-1 edit-player-info-button" data-bs-toggle="modal" data-bs-target="#editPlayerInfoModal" data-url="{% url 'edit_player_info' team_slug=team.slug profile_slug=user_in_team.profile.slug %}">
+                        <svg class="text-info" width="25" height="25" class="m-2">
+                          <use xlink:href="#edit-player-info"></use>
+                        </svg></button>
+                      {% endif %}
+                    {% endif %}
+                    {% if user == user_in_team %}
+                    <button class="btn btn-link mx-1" data-bs-toggle="modal" data-bs-target="#confirmLeaveTeamModal" data-profile-slug="{{ user.profile.slug }}" data-team-name="{{ team.name }}"
+                    data-url="{% url 'leave_team' team_slug=team.slug profile_slug=user.profile.slug %}">
+                      <svg class="text-danger" width="20" height="20" class="m-2">
+                        <use xlink:href="#leave-team"></use>
+                      </svg></button>
+                    {% elif current_user_status == 'HEAD' %}
+                    <button class="btn btn-link mx-1 kick_out_player_button" data-bs-toggle="modal" data-bs-target="#confirmKickOutModal" data-username="{{ user_in_team.username }}" data-profile-slug="{{ user_in_team.profile.slug }}"
+                    data-url="{% url 'kick_out_player' team_slug=team.slug profile_slug=user_in_team.profile.slug %}">
+                      <svg class="text-danger" width="25" height="25" class="m-2">
+                        <use xlink:href="#kick-out-player"></use>
+                      </svg></button>
+                    {% elif current_user_status == 'COACH' %}
+                      {% if user_in_team.status_dev == 'HEAD' or user_in_team.status_dev == 'COACH' %}
+                      {% else %}
+                      <button class="btn btn-link mx-1" data-bs-toggle="modal" data-bs-target="#confirmKickOutModal" data-username="{{ user_in_team.username }}" data-profile-slug="{{ user_in_team.profile.slug }}"
+                      data-url="{% url 'kick_out_player' team_slug=team.slug profile_slug=user_in_team.profile.slug %}">
+                        <svg class="text-danger" width="25" height="25" class="m-2">
+                          <use xlink:href="#kick-out-player"></use>
+                        </svg></button>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="row">
+    <div class="col-12">
+      <p class="h2 text-center my-2">{% trans "В данной команде нет игроков" %}</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+  {% if user.is_authenticated %}
+    {% if user in users_in_team_with_info %}
+      {% include 'teams/modals/confirm_leave_team_modal.html' %}
+    {% endif %}
+    {% if current_user_status == 'HEAD' %}
+      {% include 'teams/modals/confirm_new_head_modal.html' %}
+      {% include 'teams/modals/confirm_delete_team_modal.html' %}
+    {% endif %}
+    {% if current_user_status == 'HEAD' or current_user_status == 'COACH' %}
+      {% include 'teams/modals/confirm_kick_out_modal.html' %}
+      {% include 'teams/modals/edit_player_info_modal.html' %}
+    {% endif %}
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {% if user.is_authenticated %}
+    {% if user in users_in_team_with_info %}
+      <script src="{% static 'teams/js/confirm_leave_team_modal_script.js' %}"></script>
+    {% else %}
+      <script src="{% static 'teams/js/request_to_join_script.js' %}"></script>
+    {% endif %}
+    {% if current_user_status == 'HEAD' %}
+      <script src="{% static 'teams/js/confirm_delete_team_modal_script.js' %}"></script>
+    {% endif %}
+    {% if current_user_status == 'HEAD' or current_user_status == 'COACH' %}
+      <script src="{% static 'teams/js/confirm_kick_out_modal_script.js' %}"></script>
+      <script src="{% static 'teams/js/edit_player_info_script.js' %}"></script>
+    {% endif %}
+  {% endif %}
+{% endblock %}

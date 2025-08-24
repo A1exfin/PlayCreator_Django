@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block content %}
+    <h1>{{ news_post.title }}</h1>
+    {% if news_post.photo %}
+    <img src="{{ news_post.photo.url }}" alt="" width="32" height="32">
+    {% endif %}
+
+    <p>{{ news_post.content }}</p>
+    <p>Создано: {{ news_post.created_at }}</p>
+    <p>Изменено: {{ news_post.updated_at }}</p>
+    <p>{{ news_post.is_published }}</p>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block content %}
+<div class="row row-cols-12 g-3">
+{% for post in news %}
+    <div class="bg-body-tertiary rounded p-3">
+        <h1>{{ post.title }}</h1>
+
+        {% if post.photo %}
+            <img src="{{ post.photo.url }}" alt="" width="32" height="32">
+        {% endif %}
+
+        <p>{{ post.content }}</p>
+        <a type="button" href="{{ post.get_absolute_url }}"  class="btn btn-primary me-2">Подробнее</a>
+    </div>
+
+{% endfor %}
+</div>
+{% endblock %}

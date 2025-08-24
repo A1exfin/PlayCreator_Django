@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {{ title }} {% trans "слишком частые запросы" %}
+{% endblock %}
+
+{% block content %}
+    <div class="alert alert-dark col-4 text-center mx-auto">
+        {% trans "Слишком частые запросы. Попробуйте снова через несколько минут." %}
+  </div>
+{% endblock %}

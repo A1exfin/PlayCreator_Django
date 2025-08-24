@@ -25,14 +25,32 @@ DB_PORT = os.environ.get('DB_PORT')
 DB_NAME = os.environ.get('DB_NAME')
 DB_USER = os.environ.get('DB_USER')
 DB_PASSWORD = os.environ.get('DB_PASSWORD')
+
+CACHE_HOST = os.environ.get('CACHE_HOST')
+CACHE_PORT = os.environ.get('CACHE_PORT')
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY')
+
+EMAIL_NAME = os.environ.get('EMAIL_USER')
+EMAIL_DOMAIN = os.environ.get('EMAIL_DOMAIN')
+EMAIL_PASSWORD = os.environ.get('EMAIL_PASSWORD')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.app']
+# ALLOWED_HOSTS = ['*']
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://a810-185-103-110-246.ngrok-free.app',
+]
+
+SITE_ID = 1
+
+INTERNAL_IPS = [
+    '127.0.0.1',
+]
 
 # Application definition
 
@@ -44,20 +62,37 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # 'news',
-    'users',
-    'PlayCreator',
-    # 'debug_toolbar',
+    'django_extensions',
+    'debug_toolbar',
+    'captcha',
+    'cities_light', 'countries_cities',
+    'django_select2',
+    'django.contrib.sites',
+    'allauth', 'allauth.account',
+    'allauth.socialaccount', 'allauth.socialaccount.providers.google', 'allauth.socialaccount.providers.vk',
+    'rest_framework',
+
+    'general_resources',
+    'news',
+    'accounts',
+    'teams',
+    'interaction_with_team',
+    'notifications',
+    'playbooks',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'Config.urls'
@@ -84,6 +119,23 @@ WSGI_APPLICATION = 'Config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': f'redis://{CACHE_HOST}:{CACHE_PORT}',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient'
+        }
+    },
+    # 'select2': {
+    #     'BACKEND': 'django_redis.cache.RedisCache',
+    #     'LOCATION': f'redis://{CACHE_HOST}:{CACHE_PORT}',
+    #     'OPTIONS': {
+    #         'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+    #     }
+    # }
+}
+
 DATABASES = {
     'default': {
         # SQLight
@@ -99,11 +151,13 @@ DATABASES = {
     }
 }
 
-
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
 
-# AUTH_USER_MODEL = "users.User"
+# AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = [
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -132,13 +186,22 @@ USE_I18N = True
 
 USE_TZ = True
 
+# LANGUAGES = [
+#     ('en', 'English'),
+#     # ('ru', 'Русский')
+# ]
+
+LOCALE_PATHS = [
+    BASE_DIR / 'locale'
+]
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')  # Путь к общей папке со статическими файлами
-# STATICFILES_DIRS = [STATIC_ROOT]  # список дополниртельных не стандартных путей к файлам статики, используемых для сборки общей статики и режима отладки
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# STATICFILES_DIRS = [STATIC_ROOT]  # список дополнительных не стандартных путей к файлам статики, используемых для сборки общей статики и режима отладки
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -148,7 +211,100 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+CITIES_LIGHT_TRANSLATION_LANGUAGES = ['ru']
+# SELECT2_CACHE_BACKEND = 'select2'
+SELECT2_CACHE_BACKEND = 'default'
 
-LOGIN_REDIRECT_URL = 'admin'  # URL-адрес, на который перенаправляется пользователь после успешной авторизации
-# LOGIN_URL = ''  # URL-адрес, на который перенаправляется неавторизованный пользователь при попытке посетить закрытую страницу сайта
-LOGOUT_REDIRECT_URL = 'home'  # URL-адрес, на который перенаправляется пользователь после выхода
+
+#AllAuth
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
+if DEBUG:
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'http'
+
+# Аутентификация
+ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = False
+# LOGIN_URL = 'accounts:login'  # URL-адрес, на который перенаправляется неавторизованный пользователь при попытке посетить закрытую страницу сайта
+LOGIN_REDIRECT_URL = 'app'  # URL-адрес, на который перенаправляется пользователь после успешной авторизации
+LOGOUT_REDIRECT_URL = 'app'  # URL-адрес, на который перенаправляется пользователь после выхода
+
+# Подтверждение email
+ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = 'app'
+ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = None  # None для использования settings.LOGIN_REDIRECT_URL
+ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 3
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_EMAIL_REQUIRED = True  # Email обязателен для регистрации
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+# 'mandatory' - письмо для подтверждения будет отправлено, пользователь НЕ сможет войти в систему
+# 'optional' - письмо для подтверждения будет отправлено, пользователь сможет войти в систему
+ACCOUNT_CHANGE_EMAIL = False  # False - пользователи могут использовать несколько Email, True - только один
+
+# Регистрация и вход
+ACCOUNT_USERNAME_REQUIRED = True  # Имя пользователя обязательно (False для входа только через email)
+ACCOUNT_AUTHENTICATION_METHOD = 'username_email'  # Способы аутентификации ('username', 'email', 'username_email')
+ACCOUNT_SIGNUP_REDIRECT_URL = '/accounts/email/'  # Перенаправление после регистрации (опционально)
+
+ACCOUNT_EMAIL_NOTIFICATIONS = True  # Уведомления на Email о безопасности учетной записи, такие как «Ваш пароль был изменен».
+ACCOUNT_UNIQUE_EMAIL = True  # True - Уникальные адреса электронной почты. False - нет.
+
+# SMTP-сервер для отправки писем
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# SMTP настройки
+EMAIL_HOST = 'smtp.yandex.com'  # Адрес SMTP-сервера
+EMAIL_PORT = 465  # Порт SMTP-сервера
+EMAIL_USE_SSL = True  # Использовать SSL
+EMAIL_HOST_USER = f'{EMAIL_NAME}{EMAIL_DOMAIN}'  # Email-адрес
+EMAIL_HOST_PASSWORD = EMAIL_PASSWORD  # Пароль для email
+EMAIL_TIMEOUT = 10
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+SOCIALACCOUNT_PROVIDERS = {
+    'vk': {
+        # 'SCOPE': ['photo'],
+        'SCOPE': ['email'],
+        'FIELDS': ['id', 'screen_name', 'first_name', 'last_name', 'bdate', 'sex', 'city', 'country', 'photo_max'],
+    },
+    'google': {
+        'SCOPE': ['email', 'profile'],
+    }
+}
+
+# Django REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+    # 'DEFAULT_RENDERER_CLASSES': [
+    #     'rest_framework.renderers.JSONRenderer',
+    #     'rest_framework.renderers.BrowsableAPIRenderer',
+    # ],
+    # 'DEFAULT_PERMISSION_CLASSES': [
+    #     'rest_framework.permissions.IsAuthenticated'
+    # ]
+}
+
+# import logging
+#
+# logging.basicConfig(level=logging.DEBUG)
+#
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'handlers': {
+#         'console': {
+#             'level': 'DEBUG',
+#             'class': 'logging.StreamHandler'
+#         },
+#     },
+#     'loggers': {
+#         'django.db.backends': {
+#             'handlers': ['console'],
+#             'level': 'DEBUG',
+#         }
+#     }
+# }

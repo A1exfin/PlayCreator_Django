@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}
+    {{ title }} {{ team.name }}
+{% endblock %}
+
+{% block extra_head %}
+    {{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+<div class="bg-body-tertiary border rounded-3">
+    <div class="bg-body-tertiary p-5 mt-3">
+        <div id="teamProfileForm-FormErrors"></div>
+        <form id="teamProfileForm" method="POST" action="{% url 'team_edit' team_slug=team.slug %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <p class="{% if forloop.first %}mb-0{% else %}mt-3 mb-0{% endif %}">
+                {% if field is form.logo %}
+                    {{ field.label }}: {% if not field.initial %}--------{% endif %}
+                    {% if field.initial %}
+                        <br>
+                        <img src="{{ field.initial.url }}" alt=""  width="200" height="200">
+                    {% endif %}
+                    <br>
+                    <label for="{{ field.id_for_label }}">{% if field.initial %}{% trans "Изменить лого" %}:{% else %}{% trans "Добавить лого" %}:{% endif %}</label>
+                    <input type="{{ field.field.widget.input_type }}" class="{{ field.field.widget.attrs.class }}" id="{{ field.id_for_label }}" name="{{ field.name }}">
+                    {% if field.initial %}
+                        <input type="checkbox" name="logo-clear" id="logo-clear_id" class="form-check-input">
+                        <label for="clear_id">{% trans "Удалить лого" %}</label>
+                    {% endif %}
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                    {{ field }}
+                {% endif %}
+            </p>
+            <div id="teamProfileForm-{{ field.name }}Errors"></div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-sm mt-3">{% trans "Save" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ form.media.js }}
+    <script src="{% static 'teams/js/edit_team_profile_script.js' %}"></script>
+{% endblock %}

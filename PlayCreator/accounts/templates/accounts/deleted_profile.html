@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {{ title }} {{ profile.user.username }}
+{% endblock %}
+
+{% block content %}
+  <div class="alert alert-dark col-4 text-center mx-auto">
+    {% blocktranslate %}Профиль пользователя {{ profile.user.username }} удалён.{% endblocktranslate %}
+  </div>
+{% endblock %}

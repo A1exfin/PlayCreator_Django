@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block content %}
+
+{% if teams %}
+    {% for team in teams %}
+        <p><a href="{{ team.get_absolute_url }}">{{ team.name }}</a></p>
+    {% endfor %}
+{% else %}
+    {% trans "Нет зарегистрированных команд" %}
+{% endif %}
+
+{% endblock %}

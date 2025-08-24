@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}
+    {{ title }} {{ team.name }}
+{% endblock %}
+
+{% block extra_head %}
+    {{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+<div class="bg-body-tertiary border rounded-3">
+    <div class="bg-body-tertiary p-5 mt-3">
+        <div id="teamCreateForm-FormErrors"></div>
+        <form id="teamCreateForm" method="POST" action="{% url 'team_create' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <p class="{% if forloop.first %}mb-0{% else %}mt-3 mb-0{% endif %}">
+                {% if field is form.logo %}
+                    <label for="{{ field.id_for_label }}">{% trans "Добавить лого" %}:</label>
+                    <input type="{{ field.field.widget.input_type }}" class="{{ field.field.widget.attrs.class }}" id="{{ field.id_for_label }}" name="{{ field.name }}">
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                    {{ field }}
+                {% endif %}
+            </p>
+            <div id="teamCreateForm-{{ field.name }}Errors"></div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-sm mt-3">{% trans "Save" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ form.media.js }}
+    <script src="{% static 'teams/js/create_team_script.js' %}"></script>
+{% endblock %}

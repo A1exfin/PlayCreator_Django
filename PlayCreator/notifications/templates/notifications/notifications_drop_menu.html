@@ -1,0 +1,41 @@
+{% load static i18n %}
+{% load notifications_count_tag %}
+{% get_notifications_count as notifications_count %}
+
+<div class="dropdown d-none d-lg-block">
+    <button class="btn btn-sm" id="notificationsDropDownButton" data-url="{% url 'load_notifications' %}" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+        <svg class="p-2 {% if notifications_count %}text-success{% else %}text-secondary-emphasis{% endif %}" width="32" height="32">
+            <use xlink:href="#bell"></use>
+        </svg><span class="top-0 start-0 translate-middle badge rounded-pill {% if notifications_count %}bg-danger{% else %}bg-success{% endif %} mt-1" id="notificationsDropDownCountBudge">{{ notifications_count }}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end p-0 bg-body-secondary custom-dropdown-menu" id="notificationsDropdownMenu">
+        <div class="d-flex justify-content-center align-items-center p-5" style="min-height: 100%;">
+            Нет новых уведомлений
+            {% comment %}
+            <div class="spinner-border text-info p-4" role="status"></div>
+            {% endcomment %}
+        </div>
+        
+    </div>
+</div>
+
+<button class="btn btn-sm link-body-emphasis text-decoration-none d-lg-none" id="notificationsOffcanvasButton" data-url="{% url 'load_notifications' %}"
+ type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMenu" aria-controls="offcanvasMenu">
+    <svg class="p-2 {% if notifications_count %} text-success {% endif %}" width="32" height="32">
+        <use xlink:href="#bell"></use>
+    </svg><span class="top-0 start-0 translate-middle badge rounded-pill {% if notifications_count %}bg-danger{% else %}bg-success{% endif %} mt-1" id="notificationsOffcanvasCountBudge">{{ notifications_count }}</span>
+</button>
+
+<div class="offcanvas offcanvas-end d-lg-none" tabindex="-1" id="offcanvasMenu" aria-labelledby="offcanvasMenuLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="offcanvasMenuLabel">{% trans 'Уведомления' %}</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body" id="notificationsOffcanvas">
+        {% comment %}
+        <div class="d-flex justify-content-center align-items-center" style="min-height: 100%;">
+            <div class="spinner-border text-info p-4" role="status"></div>
+        </div>
+        {% endcomment %}
+    </div>
+</div>  

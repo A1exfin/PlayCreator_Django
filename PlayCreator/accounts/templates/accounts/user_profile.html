@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+    {{ title }} {{ profile.user.username }}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="row text-center my-2">
+    <div class="col-12">
+      <p class="h1">
+        {% if profile.user.first_name or profile.user.last_name %}
+          {{ profile.user.first_name|title }} {{ profile.user.last_name|title }}
+        {% endif %}
+        {% if profile.user.first_name or profile.user.last_name %} 
+          (
+        {% endif %}
+          {{ profile.user.username }}
+        {% if profile.user.first_name or profile.user.last_name %}
+          )
+        {% endif %}
+      </p>
+      {% if user.profile == profile %}
+        <a class="btn" href="{% url 'accounts:profile_edit' profile.slug %}">
+          <svg class="text-info" width="25" height="25">
+            <use xlink:href="#edit"></use>
+          </svg>
+        </a>
+        <button class="btn btn-link" data-bs-toggle="modal" data-bs-target="#confirmDeleteAccountModal" data-url="{% url 'accounts:delete_account' profile_slug=profile.slug %}">
+          <svg class="text-danger" width="25" height="25">
+            <use xlink:href="#delete"></use>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if displayed_fields.avatar and profile.avatar %}
+  <div class="row text-center my-2">
+    <div class="col-12">
+        <p><img src="{{ profile.avatar.url }}" width="200" height="200"></p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if current_user_teams and user.profile != profile %}
+  <div class="row text-center my-2">
+      <div class="col-12">
+          <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#inviteModal">{% trans "Пригласить" %}</button>
+      </div>
+  </div>
+  {% endif %}
+
+  {% if displayed_fields.sex and profile.sex %}
+  <div class="row text-center my-1">
+    <div class="col-12">  
+        <p class="h6">{% trans "Пол: " %}{{ profile.sex_display }}</p>    
+    </div>
+  </div>
+  {% endif %}
+
+  {% if displayed_fields.country or displayed_fields.city %}
+    {% if profile.country or profile.city %}
+      <div class="row text-center my-1">
+        <div class="col-12">
+          {% if profile.country %}
+            <p class="h6">{% trans "Страна: " %}{{ profile.country }}</p>
+          {% endif %}
+          {% if profile.city %}
+            <p class="h6">{% trans "Город: " %}{{ profile.city }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if displayed_fields.email and profile.user.email %}
+  <div class="row text-center my-1">
+      <div class="col-12">
+          <p class="h6">{% trans "Адрес электронной почты: " %}{{ profile.user.email }}</p>    
+      </div>
+  </div>
+  {% endif %}
+
+  {% if displayed_fields.birth_date and profile.birth_date %}
+  <div class="row text-center my-1">
+      <div class="col-12">
+          <p class="h6">{% trans "Дата рождения: " %}{{ profile.birth_date }} </p>
+      </div>
+  </div>
+  {% endif %}
+
+  {% if displayed_fields.phone_number and profile.phone_number %}
+  <div class="row text-center my-1">
+      <div class="col-12">
+          <p class="h6">{% trans "Номер телефона: " %}{{ profile.phone_number }}</p>
+      </div>
+  </div>
+  {% endif %}
+
+  {% if teams_with_player_info %}
+  <div class="row mt-1">
+      <div class="col-12">  
+        <p class="h2 text-center my-2">{% trans "Команды игрока" %}</p>
+          <table class="table table-hover">
+            <thead>
+            <tr>
+              <th scope="col">{% trans "Команда" %}</th>
+              <th scope="col">{% trans "Статус" %}</th>
+              <th scope="col">{% trans "Игровой номер" %}</th>
+              <th scope="col">{% trans "Игровые позиции" %}</th>
+              {% if user.profile == profile %}
+              <th scope="col">{% trans "Выйти" %}</th>
+              {% endif %}
+            </tr>
+            </thead>
+            <tbody>
+              {% for team in teams_with_player_info %}
+                <tr id="team-row-{{ team.slug }}">
+                  <td><a href="{{ team.get_absolute_url }}">{{ team.name }}</a></td>
+                  <td>{{ team.user_status_display }}</td>
+                  <td>{% if team.user_number %}{{ team.user_number }}{% else %} - {% endif %}</td>
+                  <td>{% if team.user_positions %}{{ team.user_positions }}{% else %} - {% endif %}</td>
+                  {% if user.profile == profile %}
+                  <td>
+                    <button class="btn btn-link mx-1" data-bs-toggle="modal" data-bs-target="#confirmLeaveTeamModal"
+                    data-url="{% url 'leave_team' team_slug=team.slug profile_slug=profile.slug %}" data-team-slug="{{ team.slug }}" data-team-name="{{ team.name }}">
+                      <svg class="text-danger" width="20" height="20" class="m-2">
+                        <use xlink:href="#leave-team"></use>
+                      </svg>
+                    </button>
+                  </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+      </div>
+  </div>
+  {% else %}
+  <div class="row mt-3">
+    <div class="col-12">
+      <p class="h2 text-center my-2">{% trans "Игрок не состоит ни в одной команде" %}</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+  {% if user.profile == profile %}
+    {% include 'accounts/modals/confirm_delete_account_modal.html' %}
+    {% include 'accounts/modals/confirm_leave_team_modal.html' %}
+  {% endif %}
+  {% if current_user_teams and user.profile != profile %}
+    {% include 'accounts/modals/send_invitation_modal.html' %}
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {% if user.profile == profile %}
+    <script src="{% static 'accounts/js/confirm_delete_account_modal_script.js' %}"></script>
+    <script src="{% static 'accounts/js/confirm_leave_team_modal_script.js' %}"></script>
+  {% endif %}
+  {% if current_user_teams and user.profile != profile %}
+    <script src="{% static 'accounts/js/send_invitation_script.js' %}"></script>
+{% endif %}
+{% endblock %}

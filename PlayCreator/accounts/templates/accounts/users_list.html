@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block content %}
+{% if profiles %}
+    {% for profile in profiles %}
+        <p><a href="{{ profile.get_absolute_url }}">{{ profile.user.username }}</a></p>
+    {% endfor %}
+{% else %}
+    {% trans "Нет зарегистрированных пользователей" %}
+{% endif %}
+
+{% endblock %}

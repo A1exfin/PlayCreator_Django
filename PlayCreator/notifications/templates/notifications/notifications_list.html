@@ -1,0 +1,146 @@
+{% for notification in notifications %}
+    {% if notification.model_type == 'invite_notification' %}
+    <div class="alert alert-dark rounded-0 mb-2 bg-dark-subtle notification-container">
+        <p class="text-light"><a href="{{ notification.invitation.inviter.profile.get_absolute_url }}">{{ notification.invitation.inviter.username|title }}</a> пригласил вас в команду <a href="{{ notification.invitation.team.get_absolute_url }}">{{ notification.invitation.team.name|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm accept-invite-btn" data-notification-id="{{ notification.id }}" data-url="{% url 'accept_invite' team_slug=notification.invitation.team.slug profile_slug=notification.recipient.profile.slug%}">Принять</button>
+            <button class="btn btn-primary btn-sm decline-invite-btn" data-notification-id="{{ notification.id }}" data-url="{% url 'decline_invite' team_slug=notification.invitation.team.slug profile_slug=notification.recipient.profile.slug %}">Отклонить</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'invitation_accepted_notification'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.invitation.invitee.profile.get_absolute_url }}">{{ notification.invitation.invitee.username|title }}</a> присоединился к команде <a href="{{ notification.invitation.team.get_absolute_url }}">{{ notification.invitation.team.name|title }}</a> по приглашению <a href="{{ notification.invitation.inviter.profile.get_absolute_url }}">{{ notification.invitation.inviter.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="invitation_accepted_notification" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'invitation_declined_notification'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.invitation.invitee.profile.get_absolute_url }}">{{ notification.invitation.invitee.username|title }}</a> отклонил ваше приглашение в команду <a href="{{ notification.invitation.team.get_absolute_url }}">{{ notification.invitation.team.name|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="invitation_declined_notification" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'request_notification' %}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.request_to_join.requester.profile.get_absolute_url }}">{{ notification.request_to_join.requester.username|title }}</a> подал заявку на вступление в команду <a href="{{ notification.request_to_join.team.get_absolute_url }}">{{ notification.request_to_join.team.name|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm accept-request-btn" data-notification-id="{{ notification.id }}" data-url="{% url 'accept_request' team_slug=notification.request_to_join.team.slug profile_slug=notification.request_to_join.requester.profile.slug%}">Принять</button>
+            <button class="btn btn-primary btn-sm decline-request-btn" data-notification-id="{{ notification.id }}" data-url="{% url 'decline_request' team_slug=notification.request_to_join.team.slug profile_slug=notification.request_to_join.requester.profile.slug%}">Отклонить</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'request_accepted_notification_for_reviewers'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Заявка игрока <a href="{{ notification.request_to_join.requester.profile.get_absolute_url }}">{{ notification.request_to_join.requester.username|title }}</a> на вступление в команду <a href="{{ notification.request_to_join.team.get_absolute_url }}">{{ notification.request_to_join.team.name|title }}</a> одобрена игроком <a href="{{ notification.request_to_join.who_reviewed.profile.get_absolute_url }}">{{ notification.request_to_join.who_reviewed.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="request_accepted_notification_for_reviewers" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'request_accepted_notification_for_requester'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Ваша заявка на вступление в команду <a href="{{ notification.request_to_join.team.get_absolute_url }}">{{ notification.request_to_join.team.name|title }}</a> одобрена игроком <a href="{{ notification.request_to_join.who_reviewed.profile.get_absolute_url }}">{{ notification.request_to_join.who_reviewed.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="request_accepted_notification_for_requester" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'request_declined_notification_for_reviewers'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Заявка игрока <a href="{{ notification.request_to_join.requester.profile.get_absolute_url }}">{{ notification.request_to_join.requester.username|title }}</a> на вступление в команду <a href="{{ notification.request_to_join.team.get_absolute_url }}">{{ notification.request_to_join.team.name|title }}</a> отклонена игроком <a href="{{ notification.request_to_join.who_reviewed.profile.get_absolute_url }}">{{ notification.request_to_join.who_reviewed.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="request_declined_notification_for_reviewers" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'request_declined_notification_for_requester'%}
+        <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Ваша заявка на вступление в команду <a href="{{ notification.request_to_join.team.get_absolute_url }}">{{ notification.request_to_join.team.name|title }}</a> отклонена игроком <a href="{{ notification.request_to_join.who_reviewed.profile.get_absolute_url }}">{{ notification.request_to_join.who_reviewed.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="request_declined_notification_for_requester" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+
+    {% elif notification.model_type == 'kick_out_notification_for_kicked_user'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Вы были исключены из команды <a href="{{ notification.team.get_absolute_url }}">{{ notification.team.name|title }}</a> игроком <a href="{{ notification.who_kicked_out.profile.get_absolute_url }}">{{ notification.who_kicked_out.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="kick_out_notification_for_kicked_user" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% elif notification.model_type == 'kick_out_notification_for_team_management'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.kicked_player.profile.get_absolute_url }}">{{ notification.kicked_player.username|title }}</a> был исключен из команды <a href="{{ notification.team.get_absolute_url }}">{{ notification.team.name|title }}</a> игроком <a href="{{ notification.who_kicked_out.profile.get_absolute_url }}">{{ notification.who_kicked_out.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="kick_out_notification_for_team_management" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+
+    {% elif notification.model_type == 'leave_team_notification'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.who_leave.profile.get_absolute_url }}">{{ notification.who_leave.username|title }}</a> покинул команду <a href="{{ notification.team.get_absolute_url }}">{{ notification.team.name|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="leave_team_notification" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+
+    {% elif notification.model_type == 'new_head_notification_for_players'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.last_head.profile.get_absolute_url }}">{{ notification.last_head.username|title }}</a> передал управление командой <a href="{{ notification.team.get_absolute_url }}">{{ notification.team.name|title }}</a> игроку <a href="{{ notification.new_head.profile.get_absolute_url }}">{{ notification.new_head.username|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="new_head_notification_for_players" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+
+    {% elif notification.model_type == 'new_head_notification_for_new_head'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.last_head.profile.get_absolute_url }}">{{ notification.last_head.username|title }}</a> передал вам управление командой <a href="{{ notification.team.get_absolute_url }}">{{ notification.team.name|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="new_head_notification_for_new_head" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+
+    {% elif notification.model_type == 'team_disbanded_notification'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.who_disbanded.profile.get_absolute_url }}">{{ notification.who_disbanded.username|title }}</a> распустил команду "{{ notification.team_name|title }}".</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="team_disbanded_notification" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+
+    {% elif notification.model_type == 'player_delete_account_and_kicked_notification'%}
+    <div class="alert alert-dark rounded-0 mb-2 notification-container">
+        <p class="text-light">Игрок <a href="{{ notification.who_delete.profile.get_absolute_url }}">{{ notification.who_delete.username|title }}</a> удалил свой профиль, и был автоматически исключён из команды <a href="{{ notification.team.get_absolute_url }}">{{ notification.team.name|title }}</a>.</p>
+        <div class="fst-italic text-end text-secondary-emphasis"><small>Отправленно: {{ notification.created_at }}</small></div>
+        <hr class="my-2">
+        <div class="text-end buttons-container">
+            <button class="btn btn-primary btn-sm review-info-notification-btn" data-notification-id="{{ notification.id }}" data-notification-type="player_delete_account_and_kicked_notification" data-url="{% url 'review_info_notification' notification_id=notification.id %}">Ок</button>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}

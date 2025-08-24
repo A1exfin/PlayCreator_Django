@@ -16,12 +16,47 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from users.views import home_page
+from django.conf import settings
+from django.conf.urls.static import static
+from django.views.i18n import JavaScriptCatalog
+from django.views.static import serve
+from django.urls import re_path
+
+from general_resources.views import to_many_requests_view, app
+
+handler429 = to_many_requests_view
 
 urlpatterns = [
-    path('', home_page, name='home'),
     path('admin/', admin.site.urls, name='admin'),
-    path('users/', include('users.urls', namespace='users')),
+    path('captcha/', include('captcha.urls')),
+    path('select2/', include("django_select2.urls")),
+    path('jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),
+
+    path('', app, name='app'),
+    path('news/', include('news.urls')),
+    path('accounts/', include('accounts.urls', namespace='accounts')), # Порядок ВАЖЕН для того что бы отрабатывали кастомные представления
+    path('accounts/', include('allauth.urls')),  # Порядок ВАЖЕН для того что бы отрабатывали кастомные представления
+    path('teams/', include('teams.urls')),
+    path('interaction_with_team/', include('interaction_with_team.urls')),
+    path('notifications/', include('notifications.urls')),
+
+    path('api/desktop/', include('desktop_app_API.urls')),
 ]
 
-admin.site.site_header = 'Администрирование PlayCreator'
+admin.site.site_header = 'Администрирование сайта PlayCreator'
+
+if settings.DEBUG:
+    import debug_toolbar
+    import mimetypes
+    mimetypes.add_type('application/javascript', '.js', True)
+    urlpatterns += [
+        path('__debug__/', include(debug_toolbar.urls)),
+    ]
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+if not settings.DEBUG:
+    urlpatterns += [
+        re_path(r'^static/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT}),
+        re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]

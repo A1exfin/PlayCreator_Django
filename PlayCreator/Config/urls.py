@@ -40,7 +40,7 @@ urlpatterns = [
     path('interaction_with_team/', include('interaction_with_team.urls')),
     path('notifications/', include('notifications.urls')),
 
-    path('api/desktop/', include('desktop_app_API.urls')),
+    path('api/desktop/v1/', include('desktop_app_API.urls')),
 ]
 
 admin.site.site_header = 'Администрирование сайта PlayCreator'

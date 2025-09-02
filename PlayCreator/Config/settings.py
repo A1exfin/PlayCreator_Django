@@ -71,6 +71,8 @@ INSTALLED_APPS = [
     'allauth', 'allauth.account',
     'allauth.socialaccount', 'allauth.socialaccount.providers.google', 'allauth.socialaccount.providers.vk',
     'rest_framework',
+    'rest_framework.authtoken',
+    'djoser',
 
     'general_resources',
     'news',
@@ -276,7 +278,7 @@ SOCIALACCOUNT_PROVIDERS = {
 # Django REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
+        # 'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.TokenAuthentication',
     ],
     # 'DEFAULT_RENDERER_CLASSES': [

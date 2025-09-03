@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING, Final
+
 from collections import namedtuple
 
 field_size = namedtuple('FieldSize', 'length width')

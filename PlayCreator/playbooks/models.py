@@ -51,7 +51,7 @@ class Scheme(models.Model):
     second_team = models.IntegerField(verbose_name=_('Тип второй команды'), choices=TeamType, null=True, blank=True)
     first_team_position = models.PositiveIntegerField(verbose_name=_('Позиция первой команды'), null=True, blank=True)
     note = models.TextField(verbose_name=_('Замечания к схеме'), blank=True, null=True)
-    # image = models.ImageField(upload_to=get_directory_path, verbose_name=_('Изображение схемы'), blank=True)
+    image = models.ImageField(upload_to=get_directory_path, verbose_name=_('Изображение схемы'), blank=True)
     playbook = models.ForeignKey(Playbook, on_delete=models.CASCADE, verbose_name=_('Плейбук'), related_name='schemes')
 
     def __str__(self):

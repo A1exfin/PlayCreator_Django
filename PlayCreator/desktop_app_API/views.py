@@ -1,17 +1,13 @@
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework.viewsets import ModelViewSet
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, DestroyModelMixin, ListModelMixin
-from rest_framework.permissions import IsAuthenticatedOrReadOnly, AllowAny
-from django.views.decorators.csrf import csrf_exempt
+from rest_framework.permissions import AllowAny
 from django.db import transaction
 from rest_framework import status
 
-from .serialazers import PlaybookDetailSerializer, PlaybookListSerializer, CurrentUserTeamsWithPlaybooksSerializer
+from desktop_app_API.serializers import PlaybookDetailInputSerializer, CurrentUserTeamsWithPlaybooksSerializer
 from playbooks.models import Playbook
 from .validators import validate_playbook_type
-from teams.models import Team
 
 
 class PlaybooksViewSet(CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, DestroyModelMixin, GenericViewSet):
@@ -25,7 +21,7 @@ class PlaybooksViewSet(CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, D
         .prefetch_related('schemes__players__lines') \
         .prefetch_related('schemes__players__final_action_arrows') \
         .prefetch_related('schemes__players__final_action_lines')
-    serializer_class = PlaybookDetailSerializer
+    serializer_class = PlaybookDetailInputSerializer
     permission_classes = (AllowAny, )
 
     @transaction.atomic()
